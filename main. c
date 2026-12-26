@@ -1,0 +1,59 @@
+#include<lpc21xx.h>
+#include"header.h"
+#define sw1 ((IOPIN0>>14)&1)
+#define sw2 ((IOPIN0>>15)&1)
+#define sw3 ((IOPIN0>>16)&1)
+#define led 1<<17
+#define bulb 1<<18
+#define fan 1<<19
+
+unsigned int temp;
+int mode;
+int main()
+{
+IODIR0=led|bulb|fan;
+IOSET0=led|bulb|fan;
+uart0_init(9600);
+/*uart0_tx_string("Enter mode 1)Blutooth mode 2)Manual mode\r\n");
+mode=uart0_rx();
+uart0_tx(mode);*/
+
+while(1)
+{
+if(sw3==0)
+{
+while(sw3==0);
+mode=1;
+}
+if(mode==1)
+{
+IOCLR0=led;	//bluetooth mode
+
+uart0_tx_string("Enter your choice a)TURN ON BULB b)TURN OFF BULB c)TURN ON FAN d)TURN OFF FAN /r/n");
+temp=uart0_rx();
+uart0_tx(temp);
+
+switch(temp)
+
+{
+case 'a': IOCLR0=bulb;break;
+case 'b': IOSET0=bulb;break;
+case 'c': IOCLR0=fan;break;	
+case 'd': IOSET0=fan;break;
+}
+}
+//}
+else //manual mode
+{
+IOSET0=led;
+if(sw1==0)
+IOCLR0=bulb;
+else 
+IOSET0=bulb;
+if(sw2==0)
+IOCLR0=fan;
+else
+IOSET0=fan;
+}
+}
+}
